@@ -10,10 +10,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
-      "memory": 512,
-      "outputFileTracingIncludes": {
-        "backend/data/**": ["aira_laundry.db", "aira_laundry.db-wal", "aira_laundry.db-shm"]
-      }
+      "memory": 512
     }
   }
 }
