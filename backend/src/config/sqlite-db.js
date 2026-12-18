@@ -13,6 +13,21 @@ if (process.env.VERCEL) {
 }
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
+// Di Vercel filesystem repo read-only: salin database bawaan ke /tmp sekali per instance
+if (process.env.VERCEL && !process.env.SQLITE_PATH) {
+  const destDb = path.join(dataDir, 'aira_laundry.db');
+  if (!fs.existsSync(destDb)) {
+    const srcDir = path.join(__dirname, '../../data');
+    for (const suffix of ['', '-wal', '-shm']) {
+      const src = path.join(srcDir, `aira_laundry.db${suffix}`);
+      if (fs.existsSync(src)) {
+        try { fs.copyFileSync(src, path.join(dataDir, `aira_laundry.db${suffix}`)); }
+        catch (err) { console.error('Gagal menyalin database bawaan:', err.message); }
+      }
+    }
+  }
+}
+
 const dbPath = process.env.SQLITE_PATH || path.join(dataDir, 'aira_laundry.db');
 const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');

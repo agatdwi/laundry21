@@ -7,3 +7,5 @@ backend/node_modules/
 .env
 .env.local
 node_modules
+backend/data/*.db-wal
+backend/data/*.db-shm

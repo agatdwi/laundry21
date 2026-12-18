@@ -89,6 +89,7 @@ async function start() {
   }
 }
 
-start();
+const ready = start();
 
+export { ready };
 export default app;
