@@ -10,7 +10,6 @@ import transactionRoutes from './routes/transactions.js';
 import userRoutes from './routes/users.js';
 import notificationRoutes from './routes/notifications.js';
 import dashboardRoutes from './routes/dashboard.js';
-import reportRoutes from './routes/reports.js';
 import pool from './config/db.js';
 import { seedDatabase } from './seed.js';
 
@@ -57,7 +56,16 @@ app.use('/api/transactions', transactionRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/reports', reportRoutes);
+// Lazy-load route laporan (PDFKit/ExcelJS berat) agar cold-start function ringan
+let reportsRouter;
+app.use('/api/reports', async (req, res, next) => {
+  try {
+    reportsRouter ??= (await import('./routes/reports.js')).default;
+    return reportsRouter(req, res, next);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 app.use((err, _req, res, _next) => {
   console.error(err);
